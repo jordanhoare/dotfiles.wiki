@@ -16,7 +16,7 @@ irm "https://christitus.com/win" | iex
 winget import --import-file D:\repositories\dotfiles\win\winget.json --accept-package-agreements --accept-source-agreements
 ```
 
-Installs WSL, VSCode, Obsidian, Bitwarden, Docker Desktop, Firefox, Claude Code, the GitHub CLI (`gh`), and Ghostty.
+Installs WSL, Obsidian, Bitwarden, Docker Desktop, Firefox, Claude Code, the GitHub CLI (`gh`), Ghostty, and Zed.
 
 Re-run after editing `win/winget.json` - never install Windows apps manually.
 
@@ -74,26 +74,4 @@ Done. See [Home](Home) for updating, identity switching, and other daily ops.
 
 ## App symlinks
 
-Ghostty and VSCode store config in `%APPDATA%`. Symlink to the repo so edits stay in sync.
-
-### Ghostty
-
-```powershell
-$repo = "D:\repositories\dotfiles"
-$target = "$env:APPDATA\ghostty"
-New-Item -ItemType Directory -Force -Path $target
-New-Item -ItemType SymbolicLink -Path "$target\config" -Target "$repo\config\ghostty\config"
-```
-
-Restart Ghostty after creating the symlink.
-
-### VSCode
-
-```powershell
-$repo = "D:\repositories\dotfiles"
-$target = "$env:APPDATA\Code\User"
-New-Item -ItemType SymbolicLink -Path "$target\settings.json" -Target "$repo\config\Code\User\settings.json"
-New-Item -ItemType SymbolicLink -Path "$target\keybindings.json" -Target "$repo\config\Code\User\keybindings.json"
-```
-
-Run PowerShell as Administrator, or enable Developer Mode in Windows Settings to create symlinks without elevation.
+> TODO: replace the per-app PowerShell snippets (Ghostty, Zed, plus the .azure/.aws pair documented in `win/README.md`) with a single declarative bootstrap. Candidates: a `win/bootstrap.ps1` driven from a manifest, or a managed solution that mirrors the way `make switch` handles the WSL side. The current instructions are brittle (hardcoded repo path, hardcoded distro name, hardcoded username, mixed `D:\` vs `\\wsl.localhost\` targets, no idempotency guard) and do not belong in a setup guide as raw shell.
