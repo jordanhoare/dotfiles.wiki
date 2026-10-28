@@ -7,14 +7,16 @@ Fresh machine? Start at [macOS](MacOS), [Linux](Linux), or [Windows](Windows).
 ## Updating
 
 ```bash
-mise run up       # update mise and flake.lock (winget apps on Windows), switch, upgrade every tool
-mise run switch   # re-activate after editing the repo
-mise tasks        # list every task
+mise run apply    # install packages, link dotfiles, install git hooks
+mise run upgrade  # pull the merged renovate bumps, apply, then upgrade the unpinned tools
+mise tasks        # list the four tasks; --hidden shows the steps they call
 ```
+
+[Renovate](https://docs.renovatebot.com) owns every pin. It opens a pull request for `nix/flake.lock`, the mise tool tables and the GitHub Actions, CI builds it, and `mise run upgrade` pulls what merged. Nothing in the repo is bumped by hand.
 
 ## Tools
 
-One installer per tool. mise owns anything a project could pin, declared in `config/mise/config.toml` or a project's own `mise.toml`. Nix owns the rest, declared under `nix/modules/` and activated by `mise run switch`. Never install by hand, and never declare one tool in both.
+One installer per tool. mise owns anything a project could pin, declared in `config/mise/config.toml` or a project's own `mise.toml`. Nix owns the rest, declared under `nix/modules/` and activated by `mise run apply`. Never install by hand, and never declare one tool in both.
 
 ## Identity
 
@@ -31,6 +33,6 @@ Private keys never enter the repo. Bitwarden holds each account's SSH key and a 
 
 ```bash
 mise run secrets        # restore keys and gh logins, then decrypt
-mise run decrypt        # decrypt only
+mise run decrypt        # decrypt only, a hidden task for after `sops edit`
 sops edit <path>.sops   # add or change an encrypted file, then decrypt
 ```
